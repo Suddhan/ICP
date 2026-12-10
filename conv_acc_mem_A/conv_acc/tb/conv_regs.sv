@@ -141,7 +141,7 @@ function new(string name="cnn_wgt2_reg");
 virtual function void build();
   w8 = uvm_reg_field::type_id::create("w8");
 
-  w8.configure(this, 8, 0, "WO", 0, 8'h0, 1, 1, 0);
+  w8.configure(this, 8, 0, "RW", 0, 8'h0, 1, 1, 0);
   endfunction
 endclass
 
