@@ -46,7 +46,21 @@ package tb_pkg;
     `include "conv_reg_adapter.sv"
     // Include files from the TB
     `include "scoreboard.svh"
+    `include "conv_coverage.svh"
     `include "top_config.svh"
     `include "tb_env.svh"
     `include "base_test.svh"
+    // Include the sequences (they are used by the tests below)
+    `include "ofm_read_seq.svh"
+    `include "wgt_load_seq.svh"
+    `include "ifm_backpressure_seq.svh"
+    `include "error_seq.svh"
+    `include "full_conv_seq.svh"
+    // Include the tests (select one with +UVM_TESTNAME=<test>)
+    `include "basic_test.svh"
+    `include "ofm_read_test.svh"
+    `include "wgt_load_test.svh"
+    `include "ifm_backpressure_test.svh"
+    `include "error_test.svh"
+    `include "full_conv_test.svh"
 endpackage: tb_pkg
