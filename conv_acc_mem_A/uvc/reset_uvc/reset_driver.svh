@@ -38,8 +38,15 @@ class reset_driver extends uvm_driver #(reset_seq_item);
     //------------------------------------------------------------------------------
     virtual task run_phase(uvm_phase phase);
         reset_seq_item seq_item;
-        // Reset signal
+        // Reset signal: asserted at time 0
         m_config.m_vif.reset_n <= 0;
+        // Initial reset: release by itself after initial_reset_cycles clocks, so
+        // tests that never start a reset sequence do not hang with reset low.
+        if (m_config.initial_reset_cycles > 0) begin
+            repeat (m_config.initial_reset_cycles) @(posedge m_config.m_vif.clk);
+            m_config.m_vif.reset_n <= 1;
+            `uvm_info(get_name(),$sformatf("Initial RESET released after %0d clocks", m_config.initial_reset_cycles), UVM_HIGH)
+        end
         // Main loop
         forever begin
             // Wait for sequence item
