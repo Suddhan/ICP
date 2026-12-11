@@ -9,7 +9,12 @@
 // - SETUP phase: set PSEL, PADDR, PWRITE and PWDATA.
 // - ACCESS phase: set PENABLE and wait until PREADY is high.
 // - Count the number of clock cycles PREADY was low (wait-states).
-// - Capture PRDATA and PSLVERR and send the item back as a response.
+// - Capture PRDATA and PSLVERR in the sequence item itself.
+//
+// The item is completed with item_done() only after the transfer has finished,
+// so finish_item() in a sequence returns once the transfer is done and
+// rdata / resp / wait_states of the same item are valid. No response is sent
+// back: sequences do not need to call get_response().
 //
 // There is at least one idle clock cycle between two transfers.
 //
@@ -44,7 +49,7 @@ class apb_driver extends uvm_driver #(apb_seq_item);
     // - Main loop
     // -  Wait for sequence item.
     // -  Perform the requested transfer
-    // -  Send a response back.
+    // -  Mark the item done (results are stored in the item).
     //------------------------------------------------------------------------------
     virtual task run_phase(uvm_phase phase);
         apb_seq_item seq_item;
@@ -57,8 +62,9 @@ class apb_driver extends uvm_driver #(apb_seq_item);
         m_config.m_vif.pwdata <= 0;
         // Loop forever
         forever begin
-            // Wait for sequence item
-            seq_item_port.get(seq_item);
+            // Wait for sequence item (get_next_item: the sequence stays blocked in
+            // finish_item() until item_done() below)
+            seq_item_port.get_next_item(seq_item);
             `uvm_info(get_name(),$sformatf("APB transfer write=%0d addr=%0d after %0d clock cycles", seq_item.write, seq_item.addr, seq_item.start_delay),UVM_HIGH)
             // Wait a number clocks
             repeat (seq_item.start_delay) begin
@@ -96,7 +102,7 @@ class apb_driver extends uvm_driver #(apb_seq_item);
             // End of transfer
             m_config.m_vif.psel <= 0;
             m_config.m_vif.penable <= 0;
-            seq_item_port.put(seq_item);
+            seq_item_port.item_done();
         end
     endtask : run_phase
 endclass : apb_driver
