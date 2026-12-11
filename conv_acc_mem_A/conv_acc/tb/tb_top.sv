@@ -84,4 +84,14 @@ module tb_top;
         run_test();
     end
 
+    // Watchdog: stops a hung simulation (for example a test that waits forever).
+    // Default 5 ms of simulation time; override with +TB_TIMEOUT_NS=<ns>.
+    initial begin
+        longint unsigned timeout_ns;
+        timeout_ns = 5_000_000;
+        void'($value$plusargs("TB_TIMEOUT_NS=%d", timeout_ns));
+        #(timeout_ns);   // compiled with -timescale 1ns/1ns, so 1 unit = 1 ns
+        `uvm_fatal("TB_TOP", $sformatf("Simulation watchdog expired after %0d ns", timeout_ns))
+    end
+
 endmodule
