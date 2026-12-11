@@ -56,12 +56,11 @@ class apb_seq extends uvm_sequence #(apb_seq_item);
         })) `uvm_fatal(get_name(), "Failed to randomize")
         // Send to sequencer
         finish_item(req);
-        // Wait until request is completed
-        get_response(rsp, req.get_transaction_id());
-        // Save the result of the transfer
-        rdata = rsp.rdata;
-        resp = rsp.resp;
-        wait_states = rsp.wait_states;
+        // finish_item() returns when the driver has completed the transfer
+        // (item_done); the driver stores the result in the item itself.
+        rdata = req.rdata;
+        resp = req.resp;
+        wait_states = req.wait_states;
     endtask : body
 
 endclass : apb_seq
